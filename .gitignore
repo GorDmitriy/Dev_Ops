@@ -16,3 +16,10 @@ vendor/
 .idea/
 .vscode/
 .DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+.env
+.kube/

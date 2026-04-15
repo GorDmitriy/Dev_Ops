@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: momo-frontend
+  namespace: momo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: momo-frontend
+  template:
+    metadata:
+      labels:
+        app: momo-frontend
+    spec:
+      imagePullSecrets:
+        - name: gitlab-registry-secret
+      containers:
+        - name: momo-frontend
+          image: gitlab.praktikum-services.ru:5050/std-ext-021-22/momo-store/frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"
