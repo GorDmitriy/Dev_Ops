@@ -11,7 +11,7 @@ variables:
 
 test-backend:
   stage: test
-  image: golang:1.21
+  image: golang:1.23.8
   script:
     - cd backend
     - go mod download
