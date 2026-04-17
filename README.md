@@ -2,93 +2,167 @@
 
 <img width="900" alt="image" src="https://user-images.githubusercontent.com/9394918/167876466-2c530828-d658-4efe-9064-825626cc6db5.png">
 
-Описание проекта
+# Momo Store (Пельменная №2)
 
-Momo Store — это веб-приложение интернет-магазина, состоящее из frontend и backend.
+Веб-приложение интернет-магазина с полным CI/CD циклом и развёртыванием в Kubernetes.
 
-Приложение развёрнуто в Kubernetes и поставляется с использованием Helm chart.
-Реализован полный CI/CD цикл: от тестирования до автоматического деплоя.
+---
 
-Архитектура
+## Описание проекта
 
-Система состоит из следующих компонентов:
+**Momo Store** — это приложение, состоящее из:
 
-Frontend — веб-интерфейс пользователя (Vue.js, Nginx)
-Backend — API приложения (Go)
-Kubernetes — среда выполнения
-Helm — пакетирование и деплой приложения
-GitLab CI/CD — автоматизация сборки и деплоя
+* Backend — API на Go
+* Frontend — Vue.js + Nginx
+* Kubernetes — среда выполнения
+* Helm — управление деплоем
+* GitLab CI/CD — автоматизация сборки и доставки
 
-Дополнительно:
+Приложение полностью контейнеризировано и разворачивается в Kubernetes.
 
-Используется Ingress для доступа извне
-Настроен HorizontalPodAutoscaler (HPA) для backend
-Применены ресурсы (requests/limits)
-Доступ к приложению
+---
 
-Приложение доступно по адресу:
+## Доступ к приложению
 
 http://momo.111.88.247.168.nip.io
 
-Развёртывание приложения
-Через Helm
+---
+
+## Архитектура
+
+```text
+Frontend (Vue + Nginx)
+        ↓
+Ingress (NGINX)
+        ↓
+Backend (Go API)
+        ↓
+Kubernetes Cluster
+```
+
+---
+
+## CI/CD Pipeline
+
+Pipeline состоит из 3 стадий:
+
+### Test
+
+* Запуск тестов backend:
+
+```bash
+go test ./...
+```
+
+### Build
+
+* Сборка Docker-образов:
+
+  * backend
+  * frontend
+* Используется **Kaniko** (без Docker daemon)
+
+### Deploy
+
+* Деплой через Helm:
+
+```bash
 helm upgrade --install momo-store ./deploy/helm/momo-store -n momo
-Проверка
+```
+
+---
+
+## Kubernetes ресурсы
+
+В проекте используются:
+
+* Deployment (backend, frontend)
+* Service
+* Ingress
+* HorizontalPodAutoscaler (HPA)
+* Requests / Limits ресурсов
+
+---
+
+## Helm Chart
+
+Расположение:
+
+```bash
+deploy/helm/momo-store
+```
+
+Содержит:
+
+* Chart.yaml
+* values.yaml
+* templates/
+
+---
+
+## Масштабирование
+
+Для backend настроен HPA:
+
+* minReplicas: 2
+* maxReplicas: 5
+* target CPU: 70%
+
+---
+
+## Безопасность
+
+* Используется RBAC для GitLab Runner
+* Деплой выполняется через ServiceAccount
+* Kubeconfig передаётся через CI/CD переменные
+* Секреты не хранятся в репозитории
+
+---
+
+## Структура репозитория
+
+```text
+momo-store/
+├── backend/              # backend (Go)
+├── frontend/             # frontend (Vue)
+├── deploy/
+│   ├── helm/             # Helm chart
+│   └── runner-rbac.yaml  # RBAC для CI/CD
+├── infrastructure/       # инфраструктура (опционально)
+├── .gitlab-ci.yml        # CI/CD pipeline
+└── README.md
+```
+
+---
+
+## Развёртывание вручную
+
+```bash
+kubectl create namespace momo
+
+helm upgrade --install momo-store ./deploy/helm/momo-store -n momo
+```
+
+Проверка:
+
+```bash
 kubectl get pods -n momo
 kubectl get svc -n momo
 kubectl get ingress -n momo
 kubectl get hpa -n momo
-CI/CD Pipeline
+```
 
-В проекте реализован GitLab CI/CD pipeline со следующими стадиями:
+---
 
-1. Test
-Запуск тестов backend:
-go test -v ./...
-2. Build
-Сборка Docker-образов:
-backend
-frontend
-Используется Kaniko (без Docker daemon)
-3. Deploy
-Деплой в Kubernetes с помощью Helm:
-helm upgrade --install momo-store ...
-Безопасность
-Используется отдельный ServiceAccount для деплоя
-Настроены RBAC права только на namespace momo
-Kubeconfig передаётся через GitLab CI/CD переменные
-Секреты не хранятся в репозитории
-Структура репозитория
-momo-store/
-├── backend/                # исходный код backend
-├── frontend/               # исходный код frontend
-├── deploy/
-│   ├── helm/
-│   │   └── momo-store/     # Helm chart приложения
-│   └── runner-rbac.yaml
-├── infrastructure/         # (инфраструктура, при наличии)
-└── README.md
-Масштабирование
+## Результат
 
-Для backend настроен HorizontalPodAutoscaler:
+* CI/CD pipeline полностью работает
+* Приложение автоматически деплоится
+* Доступно через Ingress
+* Поддерживает авто-масштабирование
 
-minReplicas: 2
-maxReplicas: 5
-target CPU: 70%
-Контейнеризация
-Backend
-Go приложение
-собирается в Docker-образ
-Frontend
-статический сайт
-раздаётся через Nginx
-Принятые решения
-Использование Kaniko вместо Docker в CI
-Разделение pipeline на test/build/deploy
-Деплой через Helm chart
-Ограничение прав через RBAC
-Требования для запуска
-Kubernetes кластер
-kubectl
-Helm
-доступ к GitLab Container Registry
+---
+
+## Примечание
+
+Проект реализован в рамках дипломной работы DevOps.
