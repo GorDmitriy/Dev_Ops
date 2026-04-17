@@ -17,25 +17,26 @@ spec:
         - name: gitlab-registry-secret
       containers:
         - name: momo-backend
-          image: {{ .Values.backend.image }}
-          ports:
-            - containerPort: 8081
-          readinessProbe:
+        image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+        imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+      ports:
+        - containerPort: 8081
+      readinessProbe:
+        httpGet:
+          path: /health
+            port: 8081
+              initialDelaySeconds: 5
+                 periodSeconds: 10
+            livenessProbe:
             httpGet:
-              path: /health
-              port: 8081
-            initialDelaySeconds: 5
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 8081
-            initialDelaySeconds: 10
-            periodSeconds: 20
-          resources:
-            requests:
-              cpu: {{ .Values.backend.resources.requests.cpu }}
-              memory: {{ .Values.backend.resources.requests.memory }}
-            limits:
-              cpu: {{ .Values.backend.resources.limits.cpu }}
-              memory: {{ .Values.backend.resources.limits.memory }}
+            path: /health
+        port: 8081
+      initialDelaySeconds: 10
+      periodSeconds: 20
+    resources:
+      requests:
+        cpu: {{ .Values.backend.resources.requests.cpu }}
+        memory: {{ .Values.backend.resources.requests.memory }}
+      limits:
+        cpu: {{ .Values.backend.resources.limits.cpu }}
+        memory: {{ .Values.backend.resources.limits.memory }}
