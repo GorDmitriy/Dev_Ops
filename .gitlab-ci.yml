@@ -55,7 +55,9 @@ deploy:
   image: alpine/helm:3.14.4
   script:
     - mkdir -p ~/.kube
+    - test -n "$KUBECONFIG_CONTENT"
     - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
-    - helm upgrade --install momo-store ./deploy/helm/momo-store -n momo
+    - chmod 600 ~/.kube/config
+    - helm upgrade --install momo-store ./deploy/helm/momo-store -n momo --kubeconfig ~/.kube/config
   only:
     - develop
