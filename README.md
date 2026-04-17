@@ -29,6 +29,7 @@ Momo Store — веб-приложение интернет-магазина, с
 
 ## Структура репозитория
 
+```text
 momo-store/
 ├── backend/                  # исходный код backend
 ├── frontend/                 # исходный код frontend
