@@ -166,3 +166,5 @@ kubectl get hpa -n momo
 ## Примечание
 
 Проект реализован в рамках дипломной работы DevOps.
+
+Ссылка на другой MR: https://gitlab.praktikum-services.ru/std-ext-021-22/momo-store/-/merge_requests/1/diffs
