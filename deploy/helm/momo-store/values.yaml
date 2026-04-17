@@ -1,0 +1,26 @@
+namespace: momo
+
+imagePullSecrets:
+  - name: gitlab-registry-secret
+
+backend:
+  replicaCount: 2
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-ext-021-22/momo-store/backend
+    tag: latest
+    pullPolicy: Always
+  service:
+    port: 8081
+
+frontend:
+  replicaCount: 2
+  image:
+    repository: gitlab.praktikum-services.ru:5050/std-ext-021-22/momo-store/frontend
+    tag: latest
+    pullPolicy: Always
+  service:
+    port: 80
+
+ingress:
+  host: momo.111.88.247.168.nip.io
+  className: nginx
